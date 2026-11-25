@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Discover curated luxury fashion and lifestyle products.">
+    <title>{{""}}</title>
+    <link rel="shortcut icon" href="" type="image/x-icon">
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+
+<body>
+
+    <x-utils.announcement></x-utils.announcement>
+
+    <header class="site-header">
+
+        <a href="/" class="logo" style="display: flex; align-items: center;"><img src=""
+                alt=""><span>.store</span></a>
+
+        <nav class="nav-menu" aria-label="Main navigation">
+            <a href="/" class="">Home</a>
+            <a href="/user/shop" class="">Shop</a>
+            <a href="/user/categories" class="">Categories</a>
+            <a href="/user/about" class="">About</a>
+            <a href="/user/contact" class="">Contact</a>
+        </nav>
+
+        <div class="nav-actions">
+
+            <button class="nav-icon" data-action="open-search" aria-label="Search">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                </svg>
+            </button>
+
+            <a href="/user/wishlist" class="nav-icon" aria-label="Wishlist">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path id=""
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+                <span class="badge wishlist-count" style="display:none">0</span>
+            </a>
+
+            <a href="/user/login" class="nav-icon" aria-label="Account">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+            </a>
+
+            <a href="/user/cart" class="nav-icon" aria-label="Cart">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <span class="badge cart-count" style="display:none">0</span>
+            </a>
+
+            <button class="hamburger" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <button class="theme-toggle" aria-label="Toggle dark mode">
+                <svg id="theme-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+                    viewBox="0 0 24 24">
+                    <path id="theme-path" d="M12 2a10 10 0 1 0 9.95 11.74A7.5 7.5 0 1 1 12 2z" />
+                </svg>
+            </button> 
+        </div>
+    </header>
+
+    <div class="search-overlay" role="dialog" aria-label="Search">
+        <div class="search-inner">
+            <h2>What are you looking for?</h2>
+            <form method="GET" action="/shop">
+                <div class="search-input-wrap">
+                    <input type="search" name="q" placeholder="Search products…" autocomplete="off">
+                    <button type="button" class="search-close" aria-label="Close search">✕</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main class="page-content">
+        {% block main %}
+        {% endblock main %}
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="/" class="logo">Nyathi<span>.</span></a>
+                    <p>Curated collections of premium sports products. Elevate your game.</p>
+                    <div class="social-links">
+                        <a href="" class="social-link" aria-label="Instagram">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                            </svg>
+                        </a>
+                        <a href="" class="social-link" aria-label="Facebook">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                                viewBox="0 0 24 24">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+    
+                <div class="footer-col">
+                    <h1 class="footer-header">Shop</h1>
+                    <ul>
+                        <li><a href="/user/shop">All Products</a></li>
+                        <li><a href="/user/categories">Categories</a></li>
+                    </ul>
+                </div>
+    
+                <div class="footer-col">
+                    <h1 class="footer-header">Company</h1>
+                    <ul>
+                        <li><a href="/user/about">About Us</a></li>
+                        <li><a href="/user/contact">Contact</a></li>
+                        <li><a href="/user/careers">Careers</a></li>
+                        <li><a href="/user/press">Press</a></li>
+                    </ul>
+                </div>
+    
+                <div class="footer-col">
+                    <h1 class="footer-header">Support</h1>
+                    <ul>
+                        <li><a href="/user/faq">FAQ</a></li>
+                        <li><a href="/user/shipping">Shipping & Returns</a></li>
+                        <li><a href="/user/size-guide">Size Guide</a></li>
+                        <li><a href="/user/privacy">Privacy Policy</a></li>
+                        <li><a href="/user/terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+    
+            </div>
+    
+            <div class="footer-bottom">
+                <p class="text-muted">©  Nyathi Shop. All rights reserved.</p>
+                <div class="footer-payment-icons">
+                    <span>Payment Methods</span>
+                    <span>M-Pesa</span>
+                </div>
+            </div>
+    
+        </div>
+    </footer>
+    <script src="/static/app.js"></script>
+    </body>
+    
+    </html>
+    
