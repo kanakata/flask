@@ -9,7 +9,7 @@ def get_db():
             current_app.config['DATABASE'],
             detect_types=sqlite3.PARSE_DECLTYPES
         )
-        g.db.row_factory = sqlite3.Row
+        g.db.row_factory = sqlite3.Row # sets the database returns to be in pydict
         
     return g.db
 
@@ -32,4 +32,8 @@ def init_db_command():
 
 sqlite3.register_converter(
     "timestamp", lambda v: datetime.fromisoformat(v.decode())
-)        
+) # tells Python how to interpret timestamp values in the database.
+
+def init_app(app):
+    app.teardown_appcontext(close_db) # tells Flask to call that function when cleaning up after returning the response.
+    app.cli.add_command(init_db_command)

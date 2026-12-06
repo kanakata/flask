@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV Statistics Workbench — Flask</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>CSV Statistics Workbench</span>
+        <span class="brand-badge">POWERED BY PEGPEM</span>
+      </div>
+      <div class="topbar-meta">Max upload: 25 MB (.csv)</div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-header">
+      <div>
+        <h1>Dataset Statistical Summary</h1>
+        <p>Central tendency, dispersion, quartiles, distribution histograms, outliers, correlations, and group breakdowns.</p>
+      </div>
+      <div class="header-actions">
+        <a id="export-csv-btn" href="/api/export/csv" class="btn btn-secondary btn-sm hidden">Export Stats CSV</a>
+        <a id="export-json-btn" href="/api/export/json" class="btn btn-secondary btn-sm hidden">Export Report JSON</a>
+        <button type="button" id="clear-btn" class="btn btn-secondary btn-sm hidden">Reset</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">File Import</h2>
+      </div>
+      <div class="card-body">
+        <form id="upload-form" novalidate>
+          <div id="dropzone" class="dropzone">
+            <p class="dropzone-title">Drag and drop a CSV file here</p>
+            <p class="dropzone-hint">Standard UTF-8 or Latin-1 CSV files with a header row</p>
+            <div class="upload-controls">
+              <label class="file-input-label">
+                <span id="file-label-text">Choose CSV file...</span>
+                <input type="file" id="csv-file" name="file" accept=".csv,text/csv" />
+              </label>
+              <button type="submit" id="submit-btn" class="btn btn-primary">Analyze Dataset</button>
+            </div>
+          </div>
+          <div id="loading-indicator" class="loading-bar hidden">
+            Parsing CSV and computing statistics on server...
+          </div>
+          <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="results-section" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Source File</div>
+          <div id="kpi-file" class="kpi-value">—</div>
+          <div id="kpi-file-meta" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Rows</div>
+          <div id="kpi-rows" class="kpi-value">0</div>
+          <div id="kpi-rows-sub" class="kpi-sub">0 duplicate rows</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Columns</div>
+          <div id="kpi-cols" class="kpi-value">0</div>
+          <div id="kpi-num" class="kpi-sub">0 numeric</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Data Completeness</div>
+          <div id="kpi-completeness" class="kpi-value">100%</div>
+          <div id="kpi-missing" class="kpi-sub">0 missing cells</div>
+        </div>
+      </div>
+
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Numeric Metric Comparison</h2>
+            <div class="toolbar-controls">
+              <select id="chart-metric-select" class="select-input" aria-label="Select numeric metric">
+                <option value="mean" selected>Mean</option>
+                <option value="median">Median</option>
+                <option value="min">Min</option>
+                <option value="max">Max</option>
+                <option value="iqr">IQR</option>
+                <option value="std">Std Dev</option>
+                <option value="cv_pct">CV (%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap">
+              <canvas id="numeric-metric-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Distribution Histogram</h2>
+            <div class="toolbar-controls">
+              <select id="hist-col-select" class="select-input" aria-label="Select column for histogram"></select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap">
+              <canvas id="histogram-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Outliers by Column (1.5× IQR)</h2>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap">
+              <canvas id="outliers-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Grouped Breakdown Chart</h2>
+            <div class="toolbar-controls">
+              <select id="group-col-select" class="select-input" aria-label="Group by column"></select>
+              <select id="group-metric-select" class="select-input" aria-label="Grouped metric"></select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-canvas-wrap">
+              <canvas id="group-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Numeric Column Statistics</h2>
+          <div class="toolbar-controls">
+            <input
+              type="search"
+              id="stats-search"
+              class="search-input"
+              placeholder="Filter columns by name..."
+              aria-label="Filter columns by name"
+            />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="stats-table" class="data-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort-key="column">Column</th>
+                <th class="sortable" data-sort-key="count">Count</th>
+                <th class="sortable" data-sort-key="missing">Missing</th>
+                <th class="sortable" data-sort-key="mean">Mean</th>
+                <th class="sortable" data-sort-key="median">Median</th>
+                <th class="sortable" data-sort-key="std">Std Dev</th>
+                <th class="sortable" data-sort-key="cv_pct">CV %</th>
+                <th class="sortable" data-sort-key="min">Min</th>
+                <th class="sortable" data-sort-key="q25">Q25</th>
+                <th class="sortable" data-sort-key="q75">Q75</th>
+                <th class="sortable" data-sort-key="iqr">IQR</th>
+                <th class="sortable" data-sort-key="max">Max</th>
+                <th class="sortable" data-sort-key="skew">Skew</th>
+                <th class="sortable" data-sort-key="kurtosis">Kurtosis</th>
+                <th class="sortable" data-sort-key="outliers">Outliers</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pearson Correlation Matrix</h2>
+        </div>
+        <div id="correlation-table-wrap" class="table-scroll"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Grouped Mean Summary</h2>
+        </div>
+        <div id="groupby-table-wrap" class="table-scroll"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Column Schema &amp; Completeness</h2>
+          <div class="toolbar-controls">
+            <select id="schema-type-filter" class="select-input" aria-label="Filter schema by column type">
+              <option value="all">All Columns</option>
+              <option value="numeric">Numeric Only</option>
+              <option value="non-numeric">Non-Numeric Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="schema-table" class="data-table">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Pandas Dtype</th>
+                <th>Missing</th>
+                <th>Unique</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Sample Data Preview</h2>
+          <div class="toolbar-controls">
+            <select id="preview-limit" class="select-input" aria-label="Preview row count">
+              <option value="10">First 10 rows</option>
+              <option value="25" selected>First 25 rows</option>
+            </select>
+          </div>
+        </div>
+        <div id="preview-table-wrap" class="table-scroll"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

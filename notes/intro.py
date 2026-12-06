@@ -127,7 +127,7 @@ Sample jinja template
 Inside templates you also have access to the config, request, session and g [1] objects as well as the url_for() and get_flashed_messages() functions.
 """
 
-# Autoescaping
+# Auto escaping
 """
 There are three ways to accomplish that:
 In the Python code, wrap the HTML string in a Markup object before passing it to the template. This is in general the recommended way.

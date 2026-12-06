@@ -6,14 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Discover curated luxury fashion and lifestyle products.">
-    <title>{{""}}</title>
+    <title></title>
     <link rel="shortcut icon" href="" type="image/x-icon">
-    <link rel="stylesheet" href="/static/css/app.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css')}}">
 </head>
 
 <body>
-
-    <x-utils.announcement></x-utils.announcement>
 
     <header class="site-header">
 
@@ -65,12 +63,6 @@
                 <span></span><span></span><span></span>
             </button>
 
-            <button class="theme-toggle" aria-label="Toggle dark mode">
-                <svg id="theme-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
-                    viewBox="0 0 24 24">
-                    <path id="theme-path" d="M12 2a10 10 0 1 0 9.95 11.74A7.5 7.5 0 1 1 12 2z" />
-                </svg>
-            </button> 
         </div>
     </header>
 
@@ -90,6 +82,7 @@
         {% block main %}
         {% endblock main %}
     </main>
+
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
@@ -155,8 +148,10 @@
     
         </div>
     </footer>
-    <script src="/static/app.js"></script>
-    </body>
-    
-    </html>
+
+    <script src="{{url_for('static', filename='js/app.js')}}"></script>
+
+</body>
+
+</html>
     

@@ -1,5 +1,14 @@
 from flask import Flask
-from router import Router
+from app import HeadersMiddleware
+from routes import StoreRouter
+import os
+from dotenv import load_dotenv
+load_dotenv()
 app = Flask(__name__)
-shop = Router()
+app.config["ROOT"] = os.getcwd()
+shop = StoreRouter()
 shop.register_routes(app=app)
+HeadersMiddleware(app)
+
+# if __name__ == "__main__":
+#   app.run(debug=True)
