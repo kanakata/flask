@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Fetch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Media Fetch</h1>
+            <p class="subtitle">Paste a YouTube URL to inspect formats and download.</p>
+        </header>
+
+        <form id="fetch-form" class="url-form">
+            <input 
+                type="url" 
+                id="url-input" 
+                placeholder="[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=)..." 
+                required 
+                autocomplete="off"
+            >
+            <button type="submit" id="fetch-btn">Fetch</button>
+        </form>
+
+        <div id="status-banner" class="status-banner hidden" role="alert"></div>
+
+        <section id="video-card" class="video-card hidden">
+            <div class="video-meta">
+                <img id="video-thumb" src="" alt="Video thumbnail" class="thumbnail">
+                <div class="meta-details">
+                    <h2 id="video-title" class="video-title"></h2>
+                    <p id="video-channel" class="video-channel"></p>
+                    <span id="video-duration" class="badge"></span>
+                </div>
+            </div>
+
+            <div class="download-controls">
+                <div class="control-group">
+                    <label for="format-select">Format &amp; Quality</label>
+                    <select id="format-select"></select>
+                </div>
+                <button type="button" id="download-btn" class="btn-primary">Download</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

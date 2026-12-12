@@ -4,7 +4,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import json
 import os
 from app import IndexController
-
+from app import ShopController
 class StoreRouter:
     """Registers storefront routes and shared template context on a Flask app."""
 
@@ -36,6 +36,10 @@ class StoreRouter:
         @app.route("/user/faq")
         def serve_faq():
             return render_template("user/pages/faq.html")
+        
+        @app.route("/user/wishlist")
+        def serve_wishlist():
+            return render_template("user/pages/wishlist.html")
             
         @app.route("/user/size-guide")
         def serve_size():
@@ -86,7 +90,7 @@ class StoreRouter:
             
         @app.route("/user/shop")
         def serve_shop():
-            return render_template("user/pages/shop.html")
+            return ShopController().index()
         
         @app.route("/user/login", methods=("POST", "GET"))
         def login():
@@ -125,7 +129,7 @@ class StoreRouter:
         def not_found(error: Exception):
             return (
                 render_template(
-                    "user/pages/404.html",
+                    "components/utils/404.html",
                     **self._base_context(),
                 ),
                 404,

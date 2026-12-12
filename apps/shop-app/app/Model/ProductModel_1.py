@@ -34,8 +34,9 @@ products_table = Table(
 class ProductsRepository:
     """Query builder layer corresponding to ProductsModel + DB::table('products')."""
 
-    def __init__(self, engine: Engine) -> None:
-        self.engine = engine
+    @staticmethod
+    def __init__(self) -> None:
+        self.engine = create_engine("sqlite:////database/nyathi.sqlite")
 
     @staticmethod
     def normalize_category(category: str) -> str:

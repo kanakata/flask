@@ -1,0 +1,197 @@
+:root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface-hover: #272727;
+    --text: #f1f1f1;
+    --muted: #aaaaaa;
+    --accent: #3ea6ff;
+    --border: #303030;
+    --error: #ff6b6b;
+    --success: #51cf66;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+.navbar {
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+}
+
+.brand {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 1.5rem auto;
+    padding: 0 1.5rem;
+}
+
+.video-container {
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.video-info {
+    margin-top: 1rem;
+}
+
+.video-info h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.meta {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 0.35rem;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.upload-box {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.upload-box h2,
+.playlist-section h2 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.upload-box input[type="file"] {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.upload-box button {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background-color: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.upload-box button:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.upload-box button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.upload-progress-wrap {
+    width: 100%;
+    height: 6px;
+    background-color: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.upload-progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--accent);
+    transition: width 0.1s linear;
+}
+
+.upload-status {
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-height: 1rem;
+}
+
+.upload-status.error {
+    color: var(--error);
+}
+
+.upload-status.success {
+    color: var(--success);
+}
+
+.hidden {
+    display: none;
+}
+
+.playlist-section h2 {
+    margin-bottom: 0.75rem;
+}
+
+.video-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.video-item {
+    padding: 0.75rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.video-item:hover {
+    background-color: var(--surface-hover);
+}
+
+.video-item.active {
+    border-color: var(--accent);
+}
+
+.video-item-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.video-item-size {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}

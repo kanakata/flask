@@ -12,7 +12,7 @@ load_dotenv()
 class MpesaError(Exception):
   """Raised when an M-Pesa Daraja request or payload validation fails."""
 
-class Mpesa:
+class MpesaController:
   """Safaricom Daraja API client for OAuth tokens, STK Push, and status queries."""
 
   SANDBOX_BASE_URL = "https://sandbox.safaricom.co.ke"
@@ -264,7 +264,7 @@ class Mpesa:
 
 
 if __name__ == "__main__":
-  mpesa = Mpesa(consumer_key="GTf9oRbw4tql8MwbAVgz8rwka9A5jY7ycnrGDGAoImfQ1CcE", consumer_secret="f9q1GZF8jnRY5Ag6xncv8H0XhGvZCrrGLWTexW58gOOdGVsftYo5g0PBPOf2Z5OZ", passkey="bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919")
+  mpesa = MpesaController(consumer_key="GTf9oRbw4tql8MwbAVgz8rwka9A5jY7ycnrGDGAoImfQ1CcE", consumer_secret="f9q1GZF8jnRY5Ag6xncv8H0XhGvZCrrGLWTexW58gOOdGVsftYo5g0PBPOf2Z5OZ", passkey="bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919")
   try:
     result = mpesa.initiate_stk_push(
         phone_number="0791999321",
