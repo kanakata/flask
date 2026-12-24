@@ -1,0 +1,1 @@
+# safaricom c2b service stk-push credentials

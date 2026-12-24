@@ -1,6 +1,3 @@
-# models
-from .Model.ProductModel import ProductModel, db, get_database_uri
-
 # auth
 from .Http.Auth.Auth import Auth
 

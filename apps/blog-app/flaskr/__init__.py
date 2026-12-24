@@ -1,6 +1,5 @@
 import os
 from flask import Flask
-from . import db
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -16,10 +15,11 @@ def create_app(test_config=None):
         
     os.makedirs(app.instance_path, exist_ok=True)
     
-    db.init_app(app)
-    
     @app.route("/")
     def index():
         return "index"
+    
+    from . import db
+    db.init_app(app)
     
     return app
