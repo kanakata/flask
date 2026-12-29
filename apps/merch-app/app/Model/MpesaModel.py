@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from app.Model.ProductModel import product_db
-class MpesaPaymentModel(product_db.Model):
+class MpesaModel(product_db.Model):
     __tablename__ = "mpesa_payments"
 
     id = product_db.Column(product_db.Integer, primary_key=True)

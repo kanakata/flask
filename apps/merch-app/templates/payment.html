@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M-Pesa Payment — Processing</title>
+    <style>
+      /* ============================================================
+         MINIMALIST LIGHT EDITORIAL DESIGN SYSTEM
+         Zero external dependencies — works completely offline
+         ============================================================ */
+      :root {
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --ink: #171717;
+        --muted: #5c5c5c;
+        --line: #dcd8ce;
+        --accent: #1f4e3d;
+        --accent-ink: #ffffff;
+        --danger: #9e2a2b;
+        --radius: 10px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem 5.5rem;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          'Liberation Mono', 'Courier New', monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* ---- Payment Card ---- */
+      .payment-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(23, 23, 23, 0.03);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--bg);
+      }
+
+      .status-pill.paid {
+        color: var(--accent);
+        border-color: rgba(31, 78, 61, 0.3);
+        background: rgba(31, 78, 61, 0.06);
+      }
+
+      .status-pill.failed {
+        color: var(--danger);
+        border-color: rgba(158, 42, 43, 0.3);
+        background: rgba(158, 42, 43, 0.06);
+      }
+
+      .card-body {
+        padding: 2rem 1.75rem 1.5rem;
+        text-align: center;
+      }
+
+      /* ---- Status Indicator ---- */
+      .status-visual {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .spinner-ring {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        border-top-color: var(--accent);
+        animation: spin 1s linear infinite;
+      }
+
+      .state-icon {
+        display: none;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid transparent;
+      }
+
+      .state-icon svg {
+        width: 24px;
+        height: 24px;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .state-icon.success {
+        border-color: var(--accent);
+        background: rgba(31, 78, 61, 0.07);
+        color: var(--accent);
+      }
+
+      .state-icon.failed {
+        border-color: var(--danger);
+        background: rgba(158, 42, 43, 0.07);
+        color: var(--danger);
+      }
+
+      .payment-card[data-state='processing'] .spinner-ring {
+        display: block;
+      }
+      .payment-card[data-state='processing'] .state-icon {
+        display: none;
+      }
+      .payment-card[data-state='confirmed'] .spinner-ring {
+        display: none;
+      }
+      .payment-card[data-state='confirmed'] .state-icon.success {
+        display: flex;
+      }
+      .payment-card[data-state='failed'] .spinner-ring {
+        display: none;
+      }
+      .payment-card[data-state='failed'] .state-icon.failed {
+        display: flex;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .status-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.45rem;
+      }
+
+      .status-desc {
+        font-size: 0.9rem;
+        color: var(--muted);
+        max-width: 34ch;
+        margin: 0 auto;
+      }
+
+      .phone-highlight {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .timer-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 1rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 999px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .timer-badge strong {
+        color: var(--ink);
+      }
+
+      /* ---- Progress Steps ---- */
+      .progress-tracker {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin: 1.5rem 0;
+        position: relative;
+      }
+
+      .progress-line {
+        position: absolute;
+        top: 9px;
+        left: 16%;
+        right: 16%;
+        height: 1.5px;
+        background: var(--line);
+        z-index: 0;
+      }
+
+      .progress-line-fill {
+        height: 100%;
+        width: 50%;
+        background: var(--accent);
+        transition: width 0.3s ease;
+      }
+
+      .step {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .step-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .step-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .step.done .step-dot {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      .step.done .step-label {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .step.active .step-dot {
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(31, 78, 61, 0.12);
+      }
+      .step.active .step-label {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* ---- Callouts & Summary ---- */
+      .receipt-box,
+      .error-box,
+      .summary-box {
+        margin-top: 1.25rem;
+        border-radius: calc(var(--radius) - 2px);
+        text-align: left;
+      }
+
+      .receipt-box {
+        padding: 0.85rem 1rem;
+        border: 1px dashed rgba(31, 78, 61, 0.35);
+        background: rgba(31, 78, 61, 0.04);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .receipt-box .label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .receipt-box .code {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.06em;
+      }
+
+      .error-box {
+        padding: 0.8rem 1rem;
+        border: 1px solid rgba(158, 42, 43, 0.25);
+        background: rgba(158, 42, 43, 0.05);
+        color: var(--danger);
+        font-size: 0.84rem;
+      }
+
+      .summary-box {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        padding: 0.85rem 1rem;
+      }
+
+      .summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.35rem 0;
+        font-size: 0.84rem;
+      }
+
+      .summary-row + .summary-row {
+        border-top: 1px solid var(--line);
+      }
+      .summary-label {
+        color: var(--muted);
+      }
+      .summary-value {
+        font-weight: 500;
+      }
+      .summary-value.amount {
+        font-weight: 600;
+      }
+
+      .inline-note {
+        margin-top: 0.75rem;
+        font-size: 0.78rem;
+        color: var(--accent);
+        min-height: 1.15em;
+      }
+
+      /* ---- Actions & Preview Bar ---- */
+      .card-actions {
+        padding: 1rem 1.75rem 1.5rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.72rem 1rem;
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 500;
+        border-radius: calc(var(--radius) - 2px);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: opacity 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+      .btn-outline {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      .btn-outline:hover {
+        border-color: var(--ink);
+      }
+      .btn-subtle {
+        background: transparent;
+        color: var(--muted);
+        padding: 0.45rem 1rem;
+        font-size: 0.82rem;
+      }
+      .btn-subtle:hover {
+        color: var(--ink);
+      }
+
+      .preview-switcher {
+        position: fixed;
+        bottom: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        box-shadow: 0 2px 10px rgba(23, 23, 23, 0.05);
+        z-index: 100;
+      }
+
+      .switch-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 500;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .switch-btn:hover {
+        color: var(--ink);
+      }
+      .switch-btn.active {
+        background: var(--ink);
+        color: var(--accent-ink);
+      }
+
+      @media (max-width: 480px) {
+        .card-body {
+          padding: 1.65rem 1.25rem 1.25rem;
+        }
+        .card-actions {
+          padding: 0.9rem 1.25rem 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="payment-card"
+      id="paymentCard"
+      data-state="processing"
+      data-checkout-id="{{ checkout_request_id | default('', true) }}"
+      data-order-ref="{{ order.id | default('', true) }}"
+      data-order-phone="{{ order.phone | default('', true) }}"
+      data-order-amount="{{ order.total | default('', true) }}"
+      data-status-url="/api/status/{{checkout_request_id}}"
+      data-confirmation-url="/order-confirmation?order_id={{ order.id | default('', true) }}"
+      data-checkout-url="/checkout"
+      aria-live="polite"
+    >
+      <header class="card-header">
+        <span class="brand-label">M-Pesa Checkout</span>
+        <span class="status-pill" id="statusPill">Pending</span>
+      </header>
+
+      <section class="card-body">
+        <div class="status-visual" aria-hidden="true">
+          <div class="spinner-ring"></div>
+          <div class="state-icon success">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="state-icon failed">
+            <svg viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="status-title" id="statusTitle">Waiting for M-Pesa PIN</h1>
+        <p class="status-desc" id="statusDesc"></p>
+
+        <div class="timer-badge" id="timerBadge">
+          <span>Expires in</span>
+          <strong class="mono" id="countdownText">01:30</strong>
+        </div>
+
+        <div
+          class="progress-tracker"
+          id="progressTracker"
+          aria-label="Payment progress"
+        >
+          <div class="progress-line" aria-hidden="true">
+            <div class="progress-line-fill"></div>
+          </div>
+          <div class="step done">
+            <div class="step-dot">&#10003;</div>
+            <span class="step-label">Prompt Sent</span>
+          </div>
+          <div class="step active">
+            <div class="step-dot">2</div>
+            <span class="step-label">Enter PIN</span>
+          </div>
+          <div class="step">
+            <div class="step-dot">3</div>
+            <span class="step-label">Confirmed</span>
+          </div>
+        </div>
+
+        <div class="receipt-box hidden" id="receiptBox">
+          <span class="label">M-Pesa Receipt</span>
+          <span class="code mono" id="receiptCode"></span>
+        </div>
+
+        <div class="error-box hidden" id="errorBox">
+          <span id="failureReason"></span>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span class="summary-label">Order Ref</span>
+            <span class="summary-value mono" id="orderRef"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Phone</span>
+            <span class="summary-value mono" id="orderPhone"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Amount</span>
+            <span class="summary-value mono amount" id="orderAmount"></span>
+          </div>
+        </div>
+
+        <div class="inline-note" id="inlineNote" role="status"></div>
+      </section>
+
+      <footer class="card-actions">
+        <button type="button" class="btn btn-primary hidden" id="primaryBtn">
+          View Order Confirmation
+        </button>
+        <button type="button" class="btn btn-outline hidden" id="secondaryBtn">
+          Change Phone Number
+        </button>
+        <button type="button" class="btn btn-subtle" id="cancelBtn">
+          Cancel
+        </button>
+      </footer>
+    </main>
+
+    <nav class="preview-switcher" aria-label="Preview payment states">
+      <button type="button" class="switch-btn active" data-state="processing">
+        Processing
+      </button>
+      <button type="button" class="switch-btn" data-state="confirmed">
+        Confirmed
+      </button>
+      <button type="button" class="switch-btn" data-state="failed">
+        Failed
+      </button>
+      <button type="button" class="switch-btn" data-state="back">Back</button>
+    </nav>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const card = document.getElementById('paymentCard');
+        const ds = card.dataset;
+
+        const state = {
+          current: 'processing',
+          checkoutRequestId: (ds.checkoutId || '').trim(),
+          statusUrlTemplate: ds.statusUrl || '/api/status/{{checkout_request_id}}',
+          confirmationUrl: ds.confirmationUrl || '',
+          checkoutUrl: ds.checkoutUrl || '/checkout',
+          orderRef: ds.orderRef || '—',
+          phone: ds.orderPhone || '—',
+          amount: ds.orderAmount ? 'KES ' + ds.orderAmount : '—',
+          receipt: 'SJK84L29QM',
+          failureReason: 'Request cancelled by user or timed out.',
+          timeoutSeconds: 90,
+          pollIntervalMs: 3000,
+          requestTimeoutMs: 8000,
+          remainingSeconds: 90,
+          consecutiveErrors: 0,
+          timerId: null,
+          pollTimerId: null,
+          abortController: null,
+        };
+
+        const els = {
+          pill: document.getElementById('statusPill'),
+          title: document.getElementById('statusTitle'),
+          desc: document.getElementById('statusDesc'),
+          timerBadge: document.getElementById('timerBadge'),
+          countdown: document.getElementById('countdownText'),
+          tracker: document.getElementById('progressTracker'),
+          receiptBox: document.getElementById('receiptBox'),
+          receiptCode: document.getElementById('receiptCode'),
+          errorBox: document.getElementById('errorBox'),
+          failureReason: document.getElementById('failureReason'),
+          orderRef: document.getElementById('orderRef'),
+          orderPhone: document.getElementById('orderPhone'),
+          orderAmount: document.getElementById('orderAmount'),
+          note: document.getElementById('inlineNote'),
+          primaryBtn: document.getElementById('primaryBtn'),
+          secondaryBtn: document.getElementById('secondaryBtn'),
+          cancelBtn: document.getElementById('cancelBtn'),
+          switchButtons: Array.from(document.querySelectorAll('.switch-btn')),
+        };
+
+        function formatTime(total) {
+          const mins = Math.floor(total / 60);
+          const secs = total % 60;
+          return (
+            String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0')
+          );
+        }
+
+        function setPromptDescription(phone) {
+          const span = document.createElement('span');
+          span.className = 'mono phone-highlight';
+          span.textContent = phone;
+          els.desc.replaceChildren(
+            document.createTextNode('Check your phone ('),
+            span,
+            document.createTextNode(
+              ') and enter your M-Pesa PIN to complete the payment.'
+            )
+          );
+        }
+
+        function stopLoops() {
+          if (state.timerId !== null) {
+            clearInterval(state.timerId);
+            state.timerId = null;
+          }
+          if (state.pollTimerId !== null) {
+            clearTimeout(state.pollTimerId);
+            state.pollTimerId = null;
+          }
+          if (state.abortController) {
+            state.abortController.abort();
+            state.abortController = null;
+          }
+        }
+
+        function normalizeStatus(payload) {
+          const raw = String(
+            payload?.status || payload?.state || ''
+          ).toUpperCase();
+          if (
+            raw === 'PAID' ||
+            raw === 'SUCCESS' ||
+            raw === 'CONFIRMED' ||
+            raw === 'COMPLETED'
+          ) {
+            return 'confirmed';
+          }
+          if (
+            raw === 'FAILED' ||
+            raw === 'CANCELLED' ||
+            raw === 'EXPIRED' ||
+            raw === 'INIT_FAILED'
+          ) {
+            return 'failed';
+          }
+          return 'processing';
+        }
+
+        function schedulePoll(delayMs) {
+          if (state.pollTimerId !== null) {
+            clearTimeout(state.pollTimerId);
+          }
+          if (state.current !== 'processing' || !state.checkoutRequestId) {
+            return;
+          }
+          state.pollTimerId = setTimeout(pollStatus, delayMs);
+        }
+
+        async function pollStatus() {
+          if (state.current !== 'processing' || !state.checkoutRequestId) {
+            return;
+          }
+
+          if (state.abortController) {
+            state.abortController.abort();
+          }
+
+          const controller = new AbortController();
+          state.abortController = controller;
+          const timeoutId = setTimeout(
+            () => controller.abort(),
+            state.requestTimeoutMs
+          );
+
+          const url = state.statusUrlTemplate.replace(
+            '__ID__',
+            encodeURIComponent(state.checkoutRequestId)
+          );
+
+          try {
+            const res = await fetch(url, {
+              headers: { Accept: 'application/json' },
+              cache: 'no-store',
+              signal: controller.signal,
+            });
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+
+            const data = await res.json();
+            state.consecutiveErrors = 0;
+
+            const next = normalizeStatus(data);
+            console.log(next)
+            if (next === 'confirmed') {
+              if (data.receipt) state.receipt = String(data.receipt);
+              render('confirmed');
+              return;
+            }
+            if (next === 'failed') {
+              state.failureReason =
+                data.reason ||
+                data.result_desc ||
+                'Payment could not be completed.';
+              render('failed');
+              return;
+            }
+
+            schedulePoll(state.pollIntervalMs);
+          } catch (err) {
+            if (err?.name === 'AbortError' && state.current !== 'processing') {
+              return;
+            }
+            state.consecutiveErrors += 1;
+            const backoff = Math.min(
+              state.pollIntervalMs *
+                Math.pow(1.5, Math.min(state.consecutiveErrors, 4)),
+              15000
+            );
+            els.note.textContent = 'Checking status… retrying shortly.';
+            schedulePoll(backoff);
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+
+        function startCountdown() {
+          state.remainingSeconds = state.timeoutSeconds;
+          els.countdown.textContent = formatTime(state.remainingSeconds);
+
+          state.timerId = setInterval(() => {
+            state.remainingSeconds -= 1;
+            if (state.remainingSeconds <= 0) {
+              stopLoops();
+              els.countdown.textContent = '00:00';
+              state.failureReason = 'Request cancelled by user or timed out.';
+              render('failed');
+              return;
+            }
+            els.countdown.textContent = formatTime(state.remainingSeconds);
+          }, 1000);
+        }
+
+        function render(nextState, options) {
+          const keepNote = Boolean(options?.keepNote);
+          stopLoops();
+
+          state.current = nextState;
+          card.dataset.state = nextState;
+          if (!keepNote) {
+            els.note.textContent = '';
+          }
+
+          els.switchButtons.forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.state === nextState);
+          });
+
+          const isProcessing = nextState === 'processing';
+          const isConfirmed = nextState === 'confirmed';
+          const isFailed = nextState === 'failed';
+
+          els.pill.textContent = isConfirmed
+            ? 'Paid'
+            : isFailed
+            ? 'Failed'
+            : 'Pending';
+          els.pill.className =
+            'status-pill' + (isConfirmed ? ' paid' : isFailed ? ' failed' : '');
+
+          els.timerBadge.classList.toggle('hidden', !isProcessing);
+          els.tracker.classList.toggle('hidden', !isProcessing);
+          els.receiptBox.classList.toggle('hidden', !isConfirmed);
+          els.errorBox.classList.toggle('hidden', !isFailed);
+
+          els.primaryBtn.classList.toggle('hidden', isProcessing);
+          els.secondaryBtn.classList.toggle('hidden', !isFailed);
+          els.cancelBtn.classList.toggle('hidden', !isProcessing);
+
+          if (isProcessing) {
+            els.title.textContent = 'Waiting for M-Pesa PIN';
+            setPromptDescription(state.phone);
+            state.consecutiveErrors = 0;
+            startCountdown();
+            schedulePoll(500);
+          } else if (isConfirmed) {
+            els.title.textContent = 'Payment Confirmed';
+            els.desc.textContent =
+              'Your M-Pesa payment has been verified. Thank you for your order.';
+            els.receiptCode.textContent = state.receipt;
+            els.primaryBtn.textContent = 'View Order Confirmation';
+          } else if (isFailed) {
+            els.title.textContent = 'Payment Not Completed';
+            els.desc.textContent =
+              'We could not confirm your payment. No funds were captured.';
+            els.failureReason.textContent = state.failureReason;
+            els.primaryBtn.textContent = 'Retry M-Pesa Prompt';
+            els.secondaryBtn.textContent = 'Change Phone Number';
+          }
+        }
+
+        els.cancelBtn.addEventListener('click', () => {
+          state.failureReason = 'Request cancelled by user or timed out.';
+          render('failed');
+        });
+
+        els.primaryBtn.addEventListener('click', () => {
+          if (state.current === 'confirmed') {
+            els.note.textContent = 'Redirecting to order confirmation…';
+            if (state.confirmationUrl) {
+              window.location.href = state.confirmationUrl;
+            }
+          } else if (state.current === 'failed') {
+            render('processing', { keepNote: true });
+            els.note.textContent =
+              'Checking for a new M-Pesa prompt to ' + state.phone + '.';
+          }
+        });
+
+        els.secondaryBtn.addEventListener('click', () => {
+          stopLoops();
+          window.location.href = state.checkoutUrl;
+        });
+
+        els.switchButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.state;
+            if (target === 'back') {
+              stopLoops();
+              if (window.history.length > 1) window.history.back();
+              return;
+            }
+            render(target);
+          });
+        });
+
+        window.addEventListener('pagehide', stopLoops);
+
+        els.orderRef.textContent = state.orderRef;
+        els.orderPhone.textContent = state.phone;
+        els.orderAmount.textContent = state.amount;
+
+        render('processing');
+      })();
+    </script>
+  </body>
+</html>

@@ -25,7 +25,8 @@ app.cli.add_command(seed_command)
 @app.context_processor
 def load_global_template_variables():
     return {
-        "app_name": os.getenv("APP_NAME") or "pegpem",
+        "store_name": os.getenv("APP_NAME") or "STUDIO",
+        "currency": os.getenv("CURRENCY") or "pegpem",
     }
 
 HeadersMiddleware(app)

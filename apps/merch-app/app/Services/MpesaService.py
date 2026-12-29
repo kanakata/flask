@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import base64
 import csv
 import json
@@ -14,7 +13,7 @@ from typing import Any
 import requests
 from requests.auth import HTTPBasicAuth
 
-from app.Model.MpesaModel import MpesaPaymentModel
+from app.Model.MpesaModel import MpesaModel
 from app.Model.OrderModel import OrderModel
 from app.Model.ProductModel import product_db
 
@@ -66,7 +65,6 @@ FAILED_FIELDS = [
     "payload_json",
 ]
 
-
 @dataclass(frozen=True)
 class MpesaConfig:
     passkey: str
@@ -103,7 +101,6 @@ class MpesaConfig:
             logs_dir=logs_dir or (BASE_DIR / "logs"),
         )
 
-
 def normalize_msisdn(phone: str) -> str:
     digits = "".join(ch for ch in (phone or "") if ch.isdigit())
     if digits.startswith("0") and len(digits) == 10:
@@ -114,7 +111,6 @@ def normalize_msisdn(phone: str) -> str:
         return "254" + digits
     return digits
 
-
 def append_csv_row(path: pathlib.Path, fieldnames: list[str], row: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with LOG_LOCK:
@@ -124,7 +120,6 @@ def append_csv_row(path: pathlib.Path, fieldnames: list[str], row: dict[str, Any
             if write_header:
                 writer.writeheader()
             writer.writerow(row)
-
 
 class MpesaService:
     def __init__(self, config: MpesaConfig | None = None, timeout: int = 15, logs_dir: pathlib.Path | None = None):
@@ -208,7 +203,7 @@ class MpesaService:
         account_reference: str,
         stk_response: dict[str, Any],
         order: OrderModel | None = None,
-    ) -> MpesaPaymentModel:
+    ) -> MpesaModel:
         msisdn = normalize_msisdn(phone)
         ref = str(account_reference).strip()
         merchant_req_id = stk_response.get("MerchantRequestID")
@@ -221,12 +216,12 @@ class MpesaService:
 
         try:
             payment = (
-                MpesaPaymentModel.query.filter_by(checkout_request_id=checkout_req_id).first()
+                MpesaModel.query.filter_by(checkout_request_id=checkout_req_id).first()
                 if checkout_req_id
                 else None
             )
             if payment is None:
-                payment = MpesaPaymentModel(
+                payment = MpesaModel(
                     order_id=order.id if order else None,
                     account_reference=ref,
                     merchant_request_id=merchant_req_id,
@@ -277,7 +272,7 @@ class MpesaService:
         payload_json = json.dumps(payload)
 
         payment = (
-            MpesaPaymentModel.query.filter_by(checkout_request_id=checkout_req_id).first()
+            MpesaModel.query.filter_by(checkout_request_id=checkout_req_id).first()
             if checkout_req_id
             else None
         )

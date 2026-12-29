@@ -3,6 +3,8 @@ from app.Http.Controller.IndexController import IndexController
 from app.Http.Controller.ProductController import ProductController
 from app.Http.Controller.CheckoutController import CheckoutController
 from app.Http.Controller.OrderConfirmationController import OrderConfirmationController
+from app.Model.MpesaModel import MpesaModel
+from app.Services.MpesaService import MpesaService
 
 class Router():
     def __init__(self, application_instance=Flask):
@@ -23,7 +25,6 @@ class Router():
         def serve_checkout():
             return render_template("checkout.html")
 
-
         @app.post("/checkout")
         def checkout():
             return CheckoutController.index()
@@ -35,6 +36,65 @@ class Router():
         @app.route("/order_confirmation")
         def order_confirmation():
             return OrderConfirmationController.index()
+        
+
+        def _serialize_payment(payment: MpesaModel | None, checkout_request_id: str) -> dict:
+            if payment is None:
+                return {
+                    "checkout_request_id": checkout_request_id,
+                    "status": "PENDING",
+                    "receipt": None,
+                    "reason": None,
+                    "order_number": None,
+                }
+
+            return {
+                "checkout_request_id": payment.checkout_request_id,
+                "status": payment.status,
+                "receipt": payment.receipt,
+                "reason": None if payment.status == "PAID" else payment.result_desc,
+                "order_number": payment.account_reference,
+            }
+
+        @app.post("/mpesa/callback")
+        def callback():
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict):
+                return jsonify({"ResultCode": 1, "ResultDesc": "Invalid JSON payload"}), 400
+
+            try:
+                state = MpesaService.record_callback(payload)
+            except Exception:
+                app.logger.exception("Failed to process M-Pesa callback")
+                return jsonify({"ResultCode": 1, "ResultDesc": "Processing error"}), 500
+
+            checkout_id = (
+                payload.get("Body", {})
+                .get("stkCallback", {})
+                .get("CheckoutRequestID")
+            )
+            payment = (
+                MpesaModel.query.filter_by(checkout_request_id=checkout_id).first()
+                if checkout_id
+                else None
+            )
+
+            return jsonify(
+                {
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted",
+                    "payment": _serialize_payment(payment, checkout_id or "") if checkout_id else state,
+                }
+            ), 200
+
+
+        @app.get("/api/status/<checkout_request_id>")
+        def payment_status(checkout_request_id):
+            payment = MpesaModel.query.filter_by(
+                checkout_request_id=checkout_request_id
+            ).first()
+
+            return jsonify(_serialize_payment(payment, checkout_request_id)), 200
         
         @app.errorhandler(404)
         def not_found_error(error):
