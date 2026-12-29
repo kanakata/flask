@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Merch Store{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/app.css') }}"
+    />
+  </head>
+  <body
+    data-currency="{{ currency | default('USD') }}"
+    data-shipping="{{ shipping_fee | default(0) }}"
+  >
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="{{ url_for('index') }}"
+          >{{ store_name | default('Studio Merch') }}</a
+        >
+        <nav class="nav-links" aria-label="Primary">
+          <a href="{{ url_for('index') }}">Catalog</a>
+          <a class="cart-pill" href="{{ url_for('cart') }}">
+            Cart <span data-cart-count>{{ cart_count | default(0) }}</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="flash-list">
+        {% for category, message in messages %}
+        <div class="panel flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        {{ store_name | default('Studio Merch') }} · Developed by Patrick Kiprop
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

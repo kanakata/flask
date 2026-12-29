@@ -1,80 +1,87 @@
+{% for product in products %} 
+{% set rating = product.product_rating or 0 %} 
+{% set discount = product.product_discount or 0 %} 
+{% set has_discount = discount > 0 and discount < 100 %} 
+{% set final_price = (product.product_price * (100 - discount) // 100) if has_discount else product.product_price %} 
+{% set img_src = product.product_image or '/static/images/placeholder.png' %} 
+{% set detail_url = '/user/product/' ~ product.product_id %}
+
 <div class="product-card">
+  <div class="product-image-wrap">
+    <a href="{{ detail_url }}" class="product-link">
+      <img
+        src="{{ img_src }}"
+        alt="{{ product.product_name }}"
+        loading="lazy"
+      />
+    </a>
 
-    <div class="product-image-wrap">
-
-        @if($product->product_badge == "available")
-            <a href="/user/product/{{ $product->product_id }}" class="product-link">
-                <img src="{{ asset("storage/product-images/" . $product->product_image) }}"
-                    alt="{{ $product->product_image}}" loading="lazy">
-            </a>
-        @else
-            <a class="product-link">
-                <img src="{{ asset("storage/product-images/" . $product->product_image) }}"
-                    alt="{{ ($product->product_name) }}" loading="lazy">
-            </a>
-        @endif
-
-        @if ($product->product_badge)
-            <div class="product-badges">
-                <span class="product-badge badge-{{ ($product->product_badge) }}">
-                    {{ ucfirst($product->product_badge) }}
-                </span>
-            </div>
-        @endif
-
-        <div class="product-actions-hover">
-            <button class="btn-add-cart" data-action="add-to-cart" data-id="{{ ($product->product_id) }}"
-                data-name="{{ ($product->product_name) }}" data-price="{{ ($product->product_price) }}" data-discount={{ $product->product_discount ?? 0}} data-color={{ count(explode(",", $product->product_color)) > 1 ? : $product->product_color }} data-image={{ asset("storage/product-images/" . $product->product_image) }}
-                {{ ($product->product_badge === 'sold') ? 'disabled' : '' }}>
-                {{ ($product->product_badge === 'sold') ? 'Sold Out' : 'Add to Cart' }}
-            </button>
-            <button class="btn-wishlist {{   $in_wish ? 'active' : '' }}" data-action="toggle-wishlist" data-id="
-            {{ ($product->product_id) }}" data-name="{{   e($product->product_name) }}"
-                data-price="{{ ($product->product_price) }}" data-image={{ asset("storage/product-images/" . $product->product_image) }} aria-label="Add to wishlist">{{ $in_wish ? '♥' : '♡' }}</button>
-        </div>
+    {% set badge = product.product_badge or 'available' %}
+    <div class="product-badges">
+      <span class="product-badge badge-{{ badge | lower | replace(' ', '-') }}">
+        {{ badge }}
+      </span>
+      {% if has_discount %}
+      <span class="product-badge badge-discount">-{{ discount }}%</span>
+      {% endif %}
     </div>
 
-    <div class="product-info">
+    <div class="product-actions-hover">
+      {% if product.product_count > 0 %}
+      <button
+        class="btn-add-cart"
+        data-action="add-to-cart"
+        data-id="{{ product.product_id }}"
+        data-name="{{ product.product_name }}"
+        data-price="{{ final_price }}"
+        data-discount="{{ discount }}"
+        data-color="{{ product.product_color }}"
+        data-image="{{ img_src }}"
+      >
+        Add to Cart
+      </button>
+      {% else %}
+      <button class="btn-add-cart" disabled>Sold Out</button>
+      {% endif %}
 
-        @if (!empty($product->product_category))
-            <div class="product-category">
-                {{ ($product->product_category) }}
-            </div>
-        @endif
+      <button
+        class="btn-wishlist"
+        data-action="toggle-wishlist"
+        data-id="{{ product.product_id }}"
+        data-name="{{ product.product_name }}"
+        data-price="{{ final_price }}"
+        data-image="{{ img_src }}"
+        aria-label="Add {{ product.product_name }} to wishlist"
+      >
+        ♡
+      </button>
+    </div>
+  </div>
 
-        @if ($product->product_badge == "available")
-            <a class="product-link" href="/user/product/{{ ($product->product_id) }}">
-                <h1 class="product-name">{{ ($product->product_name) }}</h1>
-            </a>
-        @else
-            <a class="product-link">
-                <h1 class="product-name">{{ ($product->product_name) }}</h1>
-            </a>
-        @endif
+  <div class="product-info">
+    <div class="product-category">{{ product.product_category }}</div>
 
+    <a class="product-link" href="{{ detail_url }}">
+      <h2 class="product-name">{{ product.product_name }}</h2>
+    </a>
 
-        @if ($rating > 0)
-            <div class="product-rating">
-                <span class="stars" title="{{ $rating }} out of 5">
-                    {{ $stars }}
-                </span>
-                @if ($reviews > 0)
-                    <span class="rating-count">(
-                        {{ $reviews }})</span>
-                @endif
-            </div>
-        @endif
-
-        <div class="product-price">
-            <span class="price-current">
-                {{ price($product->product_price - $product->product_discount) }}
-            </span>
-            @if ($product->product_discount)
-                <span class="price-old">
-                    {{  price($product->product_price) }}
-                </span>
-            @endif
-        </div>
+    <div class="product-rating">
+      <span class="stars" title="{{ rating }} out of 5">
+        {{ '★' * rating }}{{ '☆' * (5 - rating) }}
+      </span>
+      {% if product.product_reviews %}
+      <span class="rating-count">({{ product.product_reviews }})</span>
+      {% endif %}
     </div>
 
+    <div class="product-price">
+      <span class="price-current">Ksh {{ final_price }}</span>
+      {% if has_discount %}
+      <span class="price-old">Ksh {{ product.product_price }}</span>
+      {% endif %}
+    </div>
+  </div>
 </div>
+{% else %}
+{% include '/components/user/empty.html' %}
+{% endfor %}

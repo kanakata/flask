@@ -1,0 +1,181 @@
+{% extends "admin/base_admin.html" %} {% block title %}Create Account — {{
+store_name | default('Studio Merch') }}{% endblock %} {% block chrome %}{%
+endblock %} {% block head_extra %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 80px);
+    display: grid;
+    place-items: center;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .field label {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .field input {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .field input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    background: var(--surface);
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .auth-footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.86rem;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="auth-wrap">
+  <section class="panel auth-card" aria-labelledby="register-title">
+    <div class="badge" style="margin-bottom: 10px">Account Setup</div>
+    <h1 id="register-title" style="margin: 0 0 6px; font-size: 1.5rem">
+      Create account
+    </h1>
+    <p class="muted" style="margin: 0 0 20px; font-size: 0.92rem">
+      Register credentials for store management or customer checkout.
+    </p>
+
+    <form
+      method="post"
+      action="{{ url_for('admin_register') if 'admin_register' in config.get('ENDPOINTS', []) else url_for('auth.register') }}"
+      id="register-form"
+    >
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          value="{{ form_email | default('') }}"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+        <span class="hint">Minimum 8 characters.</span>
+      </div>
+
+      <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <input
+          id="confirm_password"
+          name="confirm_password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+        <span
+          class="hint"
+          id="match-hint"
+          role="status"
+          aria-live="polite"
+        ></span>
+      </div>
+
+      {% if require_invite_code %}
+      <div class="field">
+        <label for="invite_code">Admin invite code</label>
+        <input
+          id="invite_code"
+          name="invite_code"
+          type="password"
+          autocomplete="off"
+          required
+        />
+      </div>
+      {% endif %}
+
+      <button
+        class="btn btn-accent"
+        type="submit"
+        style="width: 100%; margin-top: 6px"
+      >
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <a class="muted" href="{{ url_for('index') }}">← Storefront</a>
+      <a
+        href="{{ url_for('admin_login') if 'admin_login' in config.get('ENDPOINTS', []) else url_for('auth.login') }}"
+        style="font-weight: 600"
+      >
+        Sign in instead
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById('register-form');
+    const password = document.getElementById('password');
+    const confirm = document.getElementById('confirm_password');
+    const hint = document.getElementById('match-hint');
+
+    function syncMatch() {
+      if (!confirm.value) {
+        hint.textContent = '';
+        confirm.setCustomValidity('');
+        return;
+      }
+      if (password.value !== confirm.value) {
+        hint.textContent = 'Passwords do not match.';
+        hint.style.color = 'var(--danger)';
+        confirm.setCustomValidity('Passwords do not match.');
+      } else {
+        hint.textContent = 'Passwords match.';
+        hint.style.color = 'var(--accent)';
+        confirm.setCustomValidity('');
+      }
+    }
+
+    password?.addEventListener('input', syncMatch);
+    confirm?.addEventListener('input', syncMatch);
+    form?.addEventListener('submit', (event) => {
+      syncMatch();
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        confirm.reportValidity();
+      }
+    });
+  })();
+</script>
+{% endblock %}

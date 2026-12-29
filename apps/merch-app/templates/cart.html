@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — {{ store_name | default('Merch Store') }}{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <h1>Shopping Cart</h1>
+  </section>
+
+  <div id="cart-empty" class="panel hidden">
+    <p class="muted">Your cart is empty.</p>
+    <a class="btn" href="{{ url_for('index') }}">Browse Merch</a>
+  </div>
+
+  <div id="cart-populated">
+    <table class="cart-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Size</th>
+          <th>Price</th>
+          <th>Qty</th>
+          <th>Line Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="cart-items"></tbody>
+    </table>
+
+    <div class="panel" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div class="muted">Subtotal</div>
+        <div id="cart-subtotal" class="price" style="font-size: 1.35rem;"></div>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Continue Shopping</a>
+        <a class="btn btn-accent" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

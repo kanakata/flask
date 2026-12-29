@@ -266,3 +266,6 @@ def callback():
         _append_csv_row(failed_log_file, FAILED_FIELDS, row)
 
     return jsonify({"ResultCode": 0, "ResultDesc": "Accepted"}), 200
+
+if __name__ == "__main__":
+    app.run(debug=True)

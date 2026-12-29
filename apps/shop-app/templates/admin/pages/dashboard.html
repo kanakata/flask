@@ -1,37 +1,36 @@
-<x-admin.header></x-admin.header>
+{% extends '/components/admin/base.html' %}
 
-@if (session("success"))
-    <div class="alert alert-success">{{ session("success") }}</div>
-@endif
 
-{{-- Stat Cards --}}
+{% block main %}
+<div class="alert alert-success"></div>
+
 <div class="stat-cards">
-    @foreach ($stats as $s)
+    
         <div class="stat-card">
-            <div class="stat-label">{{ e($s['label']) }}</div>
-            <div class="stat-value">{{ e($s['value']) }}</div>
-            {{-- <div class="stat-change {{ $s['dir'] }}">
+            <div class="stat-label">{{ "" }}</div>
+            <div class="stat-value">{{ "" }}</div>
+            {# <div class="stat-change {{ $s['dir'] }}">
                 {{ $s['dir'] === 'up' ? '↑' : '↓' }} {{ e($s['change']) }} this month
-            </div> --}}
+            </div> #}
         </div>
-    @endforeach
+    
 </div>
 
-{{-- Chart Placeholder --}}
+
 <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:2rem">
     <div class="chart-box">
         <h4>Revenue Overview</h4>
-        {{-- <div class="chart-placeholder">📈 Connect your analytics backend to render charts here</div> --}}
+        {# <div class="chart-placeholder">📈 Connect your analytics backend to render charts here</div> #}
         <canvas id="bar-revenue"></canvas>
     </div>
     <div class="chart-box">
         <h4>Sales by Category</h4>
-        {{-- <div class="chart-placeholder">🥧 Pie chart</div> --}}
+        {# <div class="chart-placeholder">🥧 Pie chart</div> #}
         <canvas id="pie-revenue"></canvas>
     </div>
 </div>
 
-{{-- Recent Orders --}}
+
 <div class="chart-box" style="margin-bottom:2rem">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
         <h4>Recent Orders</h4>
@@ -44,31 +43,30 @@
                     <th>Order ID</th>
                     <th>Customer</th>
                     <th>Total</th>
-                    {{-- <th>Status</th> --}}
+                    {# <th>Status</th> #}
                     <th>Date</th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($recent_orders as $order)
+                
                     <tr>
-                        <td>{{ ($order->product_order_id) }}</td>
-                        <td>{{ ($order->customer_name) }}</td>
-                        <td>{{ number_format($order->payment_amount) }}</td>
-                        {{-- <td><span class="order-status status-{{ $order['status'] }}">{{ ucfirst($order['status']) }}</span> --}}
+                        <td>{{ "" }}</td>
+                        <td>{{ "" }}</td>
+                        <td>{{ "" }}</td>
+                        {#<td><span class="order-status status-{{ $order['status'] }}">{{ ucfirst($order['status']) }}</span> #}
                         </td>
-                        <td>{{ ($order->created_at) }}</td>
-                        <td><a href="/admin/pages/order-detail.php?id={{ urlencode($order['id']) }}"
+                        <td>{{ "" }}</td>
+                        <td><a href="/admin/pages/order-detail.php?id={{ '' }}"
                                 class="btn btn-ghost btn-sm">View</a>
                         </td>
                     </tr>
-                @endforeach
+                
             </tbody>
         </table>
     </div>
 </div>
 
-{{-- Top Products --}}
 <div class="chart-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
         <h4>Top Products This Month</h4>
@@ -84,18 +82,20 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($top_products as $p)
+            
                 <tr>
-                    <td>{{ $p->product_name }}</td>
-                    <td>{{ $p->product_sold }}</td>
-                    <td>{{ number_format($p->product_revenue) }}</td>
+                    <td>{{ "" }}</td>
+                    <td>{{ "" }}</td>
+                    <td>{{ "" }}</td>
                     <td>
-                        <span class="stock-badge {{ $p['stock'] <= 5 ? 'stock-low' : 'stock-in' }}">
-                            {{ $p->product_count }} left
+                        <span class="stock-badge {{ 'stock-low stock-in' }}">
+                            {{ "" }} left
                         </span>
                     </td>
                 </tr>
-            @endforeach
+            
         </tbody>
     </table>
 </div>
+
+{% endblock main %}

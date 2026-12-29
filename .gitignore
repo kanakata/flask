@@ -1,3 +1,7 @@
-.flask
 test.py
 .env
+*.sqlite
+*.db
+.flask
+.model.py
+.test.py

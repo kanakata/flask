@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>
+      {% block title %}Admin — {{ store_name | default('Studio Merch') }}{%
+      endblock %}
+    </title>
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --ink: #171717;
+        --muted: #5c5c5c;
+        --line: #dcd8ce;
+        --accent: #1f4e3d;
+        --accent-hover: #173b2e;
+        --accent-soft: #e1f3ea;
+        --danger: #9e2a2b;
+        --danger-soft: #fbeaea;
+        --radius: 10px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(246, 244, 239, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 60px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        letter-spacing: 0.05em;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 0.9rem;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-sm {
+        padding: 6px 11px;
+        font-size: 0.82rem;
+      }
+      .btn-accent {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .btn-accent:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      .btn-ghost {
+        background: transparent;
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      .btn-danger {
+        background: var(--danger-soft);
+        border-color: #e4a6a6;
+        color: var(--danger);
+      }
+
+      .flashes {
+        display: grid;
+        gap: 10px;
+        margin: 20px 0 0;
+      }
+      .flash {
+        padding: 11px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        font-size: 0.9rem;
+      }
+      .flash-error {
+        background: var(--danger-soft);
+        border-color: #e4a6a6;
+        color: var(--danger);
+      }
+      .flash-success {
+        background: var(--accent-soft);
+        border-color: #9ad1b5;
+        color: var(--accent);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.84rem;
+      }
+    </style>
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body>
+    {% block chrome %}
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="{{ url_for('admin_dashboard') }}">
+          {{ store_name | default('Studio Merch') }}
+          <span class="badge">Admin</span>
+        </a>
+        <nav class="nav" aria-label="Admin navigation">
+          <a href="{{ url_for('index') }}" target="_blank" rel="noopener"
+            >Storefront</a
+          >
+          {% if session.get('admin_email') %}
+          <span class="muted mono">{{ session.get('admin_email') }}</span>
+          <form
+            method="post"
+            action="{{ url_for('admin_logout') }}"
+            style="margin: 0"
+          >
+            <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+          </form>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    {% endblock %}
+
+    <main class="wrap" style="padding-top: 24px; padding-bottom: 56px">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="flashes" role="status">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

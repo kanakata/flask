@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/app.css')}}">
+  </head>
+  <body style='margin:20px;'>
+
+    <section class="hero">
+      <div>
+        <div class="card-meta">Order Confirmation</div>
+        <h1>Thanks, {{ order.customer_name }}</h1>
+        <p class="muted">
+          Order <strong>#{{ order.id }}</strong> placed on {{ order.created_at
+          }}
+        </p>
+      </div>
+      <span
+        class="status-badge status-{{ order.status | lower | replace(' ', '-') }}"
+      >
+        {{ order.status }}
+      </span>
+    </section>
+
+    <section class="checkout-grid">
+      <div class="panel">
+        <h2>Items Ordered</h2>
+        <table class="cart-table" style="margin-top: 12px">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Size</th>
+              <th>Qty</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set items = order.get("items", []) if order is mapping else
+            order.items %} {% for item in items %}
+            <tr>
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ item.size }}</td>
+              <td>{{ item.qty }}</td>
+              <td>
+                {{ currency | default('USD') }} {{ "%.2f"|format(item.price *
+                item.qty) }}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="muted">
+                No items recorded for this order.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="order-totals">
+          <div>
+            <span class="muted">Subtotal</span>
+            <span
+              >{{ currency | default('USD') }} {{ "%.2f"|format(order.subtotal)
+              }}</span
+            >
+          </div>
+          <div>
+            <span class="muted">Shipping</span>
+            <span
+              >{{ currency | default('USD') }} {{
+              "%.2f"|format(order.shipping_fee) }}</span
+            >
+          </div>
+          <div class="order-grand-total">
+            <strong>Total</strong>
+            <strong
+              >{{ currency | default('USD') }} {{ "%.2f"|format(order.total)
+              }}</strong
+            >
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>Order &amp; Delivery Details</h2>
+        <dl class="detail-list">
+          <dt>Order ID</dt>
+          <dd>#{{ order.id }}</dd>
+
+          <dt>Status</dt>
+          <dd>{{ order.status }}</dd>
+
+          <dt>Payment Method</dt>
+          <dd>{{ order.payment_method | replace('_', ' ') | title }}</dd>
+
+          <dt>Email</dt>
+          <dd>{{ order.email }}</dd>
+
+          <dt>Phone</dt>
+          <dd>{{ order.phone }}</dd>
+
+          <dt>Shipping Address</dt>
+          <dd>{{ order.address }}</dd>
+        </dl>
+
+        <div class="card-actions" style="margin-top: 20px">
+          <a class="btn btn-accent" href="{{ url_for('index') }}"
+            >Continue Shopping</a
+          >
+          <button
+            class="btn btn-secondary"
+            type="button"
+            onclick="window.print()"
+          >
+            Print Receipt
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <script>
+      // Clear the localStorage cart after a successful checkout redirect
+      if (
+        new URLSearchParams(window.location.search).get('clear_cart') === '1'
+      ) {
+        localStorage.removeItem('flask_merch_cart_v1');
+        document.querySelectorAll('[data-cart-count]').forEach((el) => {
+          el.textContent = '0';
+        });
+      }
+    </script>
+  </body>
+</html>

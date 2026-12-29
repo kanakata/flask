@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 Not Found — {{ store_name | default('Studio Merch') }}</title>
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --ink: #171717;
+        --muted: #5c5c5c;
+        --line: #dcd8ce;
+        --accent: #1f4e3d;
+        --radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      .card {
+        width: 100%;
+        max-width: 560px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 32px;
+        box-shadow: 0 12px 30px rgba(23, 23, 23, 0.06);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .code {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #e1f3ea;
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      h1 {
+        margin: 14px 0 8px;
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        line-height: 1.15;
+      }
+
+      p {
+        margin: 0 0 18px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .path-box {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88rem;
+        background: #f6f4ef;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 22px;
+        word-break: break-all;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .btn-accent {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" aria-labelledby="err-title">
+      <span class="code">ERROR 404</span>
+      <h1 id="err-title">Oops! page not found</h1>
+      <p>
+        {{ error_description | default("The page, product, or order you
+        requested doesn't exist or was moved.") }}
+      </p>
+
+      {#
+      <div class="path-box" id="requested-path">
+        Requested URL: {{ requested_path | default(request.full_path if request
+        else '') }}
+      </div>
+      #}
+      
+
+      <div class="actions">
+        <a
+          class="btn btn-accent"
+          href="{{ url_for('index') if 'index' in (config.get('ENDPOINTS', []) or []) else '/' }}"
+        >
+          Back to Catalog
+        </a>
+        <button class="btn btn-secondary" type="button" id="go-back-btn">
+          Go Back
+        </button>
+        <a class="btn btn-secondary" href="/cart">View Cart</a>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const pathEl = document.getElementById('requested-path');
+        if (pathEl && pathEl.textContent.trim().endsWith(':')) {
+          pathEl.textContent = `Requested URL: ${window.location.pathname}${window.location.search}`;
+        }
+
+        const backBtn = document.getElementById('go-back-btn');
+        if (backBtn) {
+          backBtn.addEventListener('click', () => {
+            if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.href = '/';
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

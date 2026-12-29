@@ -1,0 +1,356 @@
+{% extends "admin/base_admin.html" %} {% block title %}Dashboard — {{ store_name
+| default('Studio Merch') }}{% endblock %} {% block head_extra %}
+<style>
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .page-head h1 {
+    margin: 0;
+    font-size: 1.65rem;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .metric-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .metric-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .metric-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .preview-box {
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+  }
+  .preview-box img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--line);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .thumb {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--bg);
+  }
+</style>
+{% endblock %} {% block content %} {% set cur = currency | default('KES') %} {%
+set m = metrics | default({}) %}
+
+<div class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p class="muted" style="margin: 2px 0 0">
+      Upload merch drops and track recent orders.
+    </p>
+  </div>
+</div>
+
+<section class="metrics" aria-label="Store metrics">
+  <div class="panel">
+    <div class="metric-label">Revenue (Paid)</div>
+    <div class="metric-value">
+      {{ cur }} {{ "%.2f"|format(m.revenue | default(0)) }}
+    </div>
+    <div class="metric-sub">{{ m.paid_orders | default(0) }} paid orders</div>
+  </div>
+  <div class="panel">
+    <div class="metric-label">Total Orders</div>
+    <div class="metric-value">{{ m.total_orders | default(0) }}</div>
+    <div class="metric-sub">
+      {{ m.pending_orders | default(0) }} awaiting payment
+    </div>
+  </div>
+  <div class="panel">
+    <div class="metric-label">Products</div>
+    <div class="metric-value">{{ products | length }}</div>
+    <div class="metric-sub">Active in catalog</div>
+  </div>
+  <div class="panel">
+    <div class="metric-label">Avg. Order</div>
+    <div class="metric-value">
+      {{ cur }} {{ "%.2f"|format(m.avg_order | default(0)) }}
+    </div>
+    <div class="metric-sub">Across all orders</div>
+  </div>
+</section>
+
+<div class="dash-grid">
+  <section class="panel" aria-labelledby="upload-heading">
+    <h2 id="upload-heading" style="margin: 0 0 14px; font-size: 1.15rem">
+      Upload Product
+    </h2>
+
+    <form
+      method="post"
+      action="{{ url_for('admin_product_create') }}"
+      enctype="multipart/form-data"
+    >
+      <div class="field">
+        <label for="name">Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          placeholder="Heavyweight Hoodie"
+          required
+        />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="slug">Slug</label>
+          <input
+            id="slug"
+            name="slug"
+            type="text"
+            placeholder="heavyweight-hoodie"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="apparel">Apparel</option>
+            <option value="accessories">Accessories</option>
+            <option value="prints">Prints</option>
+            <option value="drinkware">Drinkware</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="price">Price ({{ cur }})</label>
+          <input
+            id="price"
+            name="price"
+            type="number"
+            step="0.01"
+            min="0"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="sizes">Sizes</label>
+          <input id="sizes" name="sizes" type="text" value="S, M, L, XL" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="image_file">Image File</label>
+        <input id="image_file" name="image_file" type="file" accept="image/*" />
+      </div>
+
+      <div class="field">
+        <label for="image_url">Or Image URL</label>
+        <input
+          id="image_url"
+          name="image_url"
+          type="text"
+          placeholder="/static/img/hoodie.jpg"
+        />
+      </div>
+
+      <div class="preview-box">
+        <img id="img-preview" src="" alt="Preview" />
+        <span class="muted" id="preview-label" style="font-size: 0.82rem"
+          >No image selected</span
+        >
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="3"
+          placeholder="Fabric weight, fit notes, print details..."
+        ></textarea>
+      </div>
+
+      <button class="btn btn-accent" type="submit" style="width: 100%">
+        Publish Product
+      </button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="catalog-heading">
+    <h2 id="catalog-heading" style="margin: 0 0 14px; font-size: 1.15rem">
+      Catalog
+    </h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <img class="thumb" src="{{ p.image_url }}" alt="{{ p.name }}" />
+                <div>
+                  <strong>{{ p.name }}</strong>
+                  <div class="muted mono">{{ p.slug }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="muted">{{ p.category }}</td>
+            <td class="mono">{{ cur }} {{ "%.2f"|format(p.price) }}</td>
+            <td style="text-align: right">
+              <form
+                method="post"
+                action="{{ url_for('admin_product_delete', product_id=p.id) }}"
+                onsubmit="return confirm('Delete {{ p.name }}?');"
+              >
+                <button class="btn btn-danger btn-sm" type="submit">
+                  Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="muted">
+              No products yet. Upload your first item on the left.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  (function () {
+    const nameInput = document.getElementById('name');
+    const slugInput = document.getElementById('slug');
+    const fileInput = document.getElementById('image_file');
+    const urlInput = document.getElementById('image_url');
+    const previewImg = document.getElementById('img-preview');
+    const previewLabel = document.getElementById('preview-label');
+    let slugTouched = false;
+
+    slugInput?.addEventListener('input', () => {
+      slugTouched = true;
+    });
+    nameInput?.addEventListener('input', () => {
+      if (slugTouched) return;
+      slugInput.value = nameInput.value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    });
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      previewImg.src = URL.createObjectURL(file);
+      previewLabel.textContent = file.name;
+    });
+
+    urlInput?.addEventListener('input', () => {
+      if (fileInput?.files?.length) return;
+      previewImg.src = urlInput.value.trim();
+      previewLabel.textContent = urlInput.value.trim() || 'No image selected';
+    });
+  })();
+</script>
+{% endblock %}

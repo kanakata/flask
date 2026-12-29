@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — {{ store_name | default('Merch Store') }}{% endblock %}
+
+{% block content %}
+  <section class="detail-grid" data-product-form>
+    <div class="panel card-media">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    </div>
+
+    <div class="panel">
+      <div class="card-meta">{{ product.category }}</div>
+      <h1>{{ product.name }}</h1>
+      <p class="price">{{ currency | default('USD') }} {{ "%.2f"|format(product.price) }}</p>
+      <p>{{ product.description }}</p>
+
+      <div class="field">
+        <label>Size</label>
+        <div class="size-group">
+          {% for size in product.sizes | default(['S', 'M', 'L', 'XL']) %}
+            <label class="size-option">
+              <input type="radio" name="size" value="{{ size }}" {% if loop.first %}checked{% endif %}>
+              <span>{{ size }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="qty">Quantity</label>
+        <input id="qty" name="qty" type="number" min="1" max="20" value="1" class="qty-input">
+      </div>
+
+      <div class="card-actions">
+        <button
+          class="btn btn-accent"
+          type="button"
+          data-add-to-cart
+          data-id="{{ product.id }}"
+          data-name="{{ product.name }}"
+          data-price="{{ product.price }}"
+          data-url="{{ url_for('product_detail', slug=product.slug) }}"
+        >
+          Add to Cart
+        </button>
+        <a class="btn btn-secondary" href="{{ url_for('cart') }}">Go to Cart</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

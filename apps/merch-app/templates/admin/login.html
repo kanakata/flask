@@ -1,0 +1,91 @@
+{% extends "admin/base_admin.html" %} {% block title %}Admin Sign In — {{
+store_name | default('Studio Merch') }}{% endblock %} {% block chrome %}{%
+endblock %} {% block head_extra %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 80px);
+    display: grid;
+    place-items: center;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .field label {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .field input {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .field input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    background: var(--surface);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="auth-wrap">
+  <section class="panel auth-card" aria-labelledby="login-title">
+    <div class="badge" style="margin-bottom: 10px">Admin Console</div>
+    <h1 id="login-title" style="margin: 0 0 6px; font-size: 1.5rem">Sign in</h1>
+    <p class="muted" style="margin: 0 0 20px; font-size: 0.92rem">
+      Manage products, pricing, and order metrics.
+    </p>
+
+    <form method="post" action="{{ url_for('admin_login') }}">
+      {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <button
+        class="btn btn-accent"
+        type="submit"
+        style="width: 100%; margin-top: 6px"
+      >
+        Continue
+      </button>
+    </form>
+
+    <div style="margin-top: 16px; text-align: center">
+      <a class="muted" style="font-size: 0.86rem" href="{{ url_for('index') }}"
+        >← Back to storefront</a
+      >
+    </div>
+  </section>
+</div>
+{% endblock %}

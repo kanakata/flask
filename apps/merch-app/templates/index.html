@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Catalog — {{ store_name | default('Merch Store') }}{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <h1>Drop 01 — Apparel &amp; Goods</h1>
+      <p class="muted">Small-batch prints, heavyweight fleece, and everyday carry.</p>
+    </div>
+  </section>
+
+  {% set categories = products | map(attribute='category') | unique | list %}
+  <div class="filters" role="group" aria-label="Filter by category">
+    <button class="chip is-active" type="button" data-filter="all">All</button>
+    {% for cat in categories %}
+      <button class="chip" type="button" data-filter="{{ cat }}">{{ cat | title }}</button>
+    {% endfor %}
+  </div>
+
+  <section class="grid" aria-label="Products">
+    {% for product in products %}
+      <article class="card" data-category="{{ product.category }}">
+        <a class="card-media" href="{{ url_for('product_detail', slug=product.slug) }}">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-meta">{{ product.category }}</div>
+          <h2 class="card-title">
+            <a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a>
+          </h2>
+          <div class="price">{{ currency | default('USD') }} {{ "%.2f"|format(product.price) }}</div>
+          <div class="card-actions">
+            <a class="btn btn-secondary" href="{{ url_for('product_detail', slug=product.slug) }}">View</a>
+            <button
+              class="btn btn-accent"
+              type="button"
+              data-add-to-cart
+              data-id="{{ product.id }}"
+              data-name="{{ product.name }}"
+              data-price="{{ product.price }}"
+              data-size="{{ product.sizes[0] if product.sizes else 'M' }}"
+              data-url="{{ url_for('product_detail', slug=product.slug) }}"
+            >
+              Quick Add
+            </button>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p class="muted">No merch items available yet.</p>
+    {% endfor %}
+  </section>
+{% endblock %}
