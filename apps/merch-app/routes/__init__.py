@@ -6,6 +6,24 @@ from app.Http.Controller.OrderConfirmationController import OrderConfirmationCon
 from app.Model.MpesaModel import MpesaModel
 from app.Services.MpesaService import MpesaService
 
+def _serialize_payment(payment: MpesaModel | None, checkout_request_id: str) -> dict:
+    if payment is None:
+        return {
+            "checkout_request_id": checkout_request_id,
+            "status": "PENDING",
+            "receipt": None,
+            "reason": None,
+            "order_number": None,
+        }
+
+    return {
+        "checkout_request_id": payment.checkout_request_id,
+        "status": payment.status,
+        "receipt": payment.receipt,
+        "reason": None if payment.status == "PAID" else payment.result_desc,
+        "order_number": payment.account_reference,
+    }
+
 class Router():
     def __init__(self, application_instance=Flask):
         self.app = application_instance or Flask(__name__)
@@ -36,25 +54,6 @@ class Router():
         @app.route("/order_confirmation")
         def order_confirmation():
             return OrderConfirmationController.index()
-        
-
-        def _serialize_payment(payment: MpesaModel | None, checkout_request_id: str) -> dict:
-            if payment is None:
-                return {
-                    "checkout_request_id": checkout_request_id,
-                    "status": "PENDING",
-                    "receipt": None,
-                    "reason": None,
-                    "order_number": None,
-                }
-
-            return {
-                "checkout_request_id": payment.checkout_request_id,
-                "status": payment.status,
-                "receipt": payment.receipt,
-                "reason": None if payment.status == "PAID" else payment.result_desc,
-                "order_number": payment.account_reference,
-            }
 
         @app.post("/mpesa/callback")
         def callback():
