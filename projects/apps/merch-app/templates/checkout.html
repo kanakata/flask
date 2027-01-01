@@ -25,9 +25,17 @@
         <input id="phone" name="phone" type="tel" required>
       </div>
 
-      <div class="field">
+      {# <div class="field">
         <label for="address">Shipping Address</label>
         <textarea id="address" name="address" rows="3" required></textarea>
+      </div> #}
+
+      <div class="field">
+        <label for="payment_method">Shipping Address</label>
+        <select id="payment_method" name="address">
+          <option value="location">location</option>
+          <option value="eldoret">Eldoret</option>
+        </select>
       </div>
 
       <div class="field">
